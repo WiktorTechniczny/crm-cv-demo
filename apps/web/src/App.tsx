@@ -544,7 +544,7 @@ export function App() {
 
   function logout() {
     clearToken();
-    setUser(null);
+    window.location.reload();
   }
 
   async function downloadExport(format: "csv" | "xlsx") {
@@ -686,6 +686,7 @@ export function App() {
           <div>
             <h1>{currentSection.title}</h1>
             <p>{currentSection.description}</p>
+            <small>Demo · Używaj tylko fikcyjnych danych</small>
           </div>
           <div className="topbar-actions">
             {(isCandidateListSection || activeSection === "reports") && (

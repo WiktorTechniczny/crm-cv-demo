@@ -15,6 +15,7 @@ backups/
 .chrome-cdp-profiles/
 .logs/
 *.pdf
+!apps/web/public/demo/doc-00[1235].pdf
 *.docx
 *.xlsx
 *.csv

@@ -11,7 +11,7 @@ import {
   GitBranch,
   KeyRound,
   Link2,
-  LogOut,
+  RotateCcw,
   Printer,
   Settings,
   ShieldCheck,
@@ -310,8 +310,8 @@ export function SettingsView({ user, filterOptions, jobs, meta, adminUsers, rece
         </div>
         <div className="settings-actions">
           <button className="icon-button secondary" type="button" onClick={onLogout}>
-            <LogOut size={16} />
-            Wyloguj
+            <RotateCcw size={16} />
+            Odśwież demo
           </button>
           <span>Wylogowanie jest też dostępne w lewym dolnym rogu panelu.</span>
         </div>

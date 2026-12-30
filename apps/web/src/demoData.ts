@@ -18,7 +18,16 @@ import type {
   SyncRun
 } from "./types.js";
 
-const now = new Date("2026-07-06T10:30:00.000Z").toISOString();
+const clock = new Date();
+const now = clock.toISOString();
+
+function sampleDate(daysAgo: number, hour = 0, minutes = 0) {
+  const d = new Date(clock);
+  d.setDate(clock.getDate() - daysAgo);
+  d.setHours(hour, minutes, 0, 0);
+  // Today's applications shouldn't appear before the simulated interview time.
+  return (daysAgo === 0 && d > clock ? clock : d).toISOString();
+}
 
 export const demoAuthConfig: AuthConfig = {
   allowPublicRegistration: false
@@ -56,62 +65,35 @@ const rawColumns = [
   "Notatka AI"
 ];
 
-const demoCities = ["Warszawa", "Krakow", "Poznan", "Gdansk", "Lublin", "Wroclaw", "Lodz", "Rzeszow", "Gdynia", "Torun"];
-const demoVoivodeships = ["mazowieckie", "malopolskie", "wielkopolskie", "pomorskie", "lubelskie", "dolnoslaskie", "lodzkie", "podkarpackie", "kujawsko-pomorskie"];
-const demoNames = [
-  "Julia Kaczmarek",
-  "Marek Zielinski",
-  "Natalia Wrobel",
-  "Pawel Lewandowski",
-  "Karolina Mazur",
-  "Tomasz Kowalczyk",
-  "Aleksandra Pieta",
-  "Monika Pawlak",
-  "Milosz Grabowski",
-  "Emilia Wysocka",
-  "Dawid Krupa",
-  "Zuzanna Ostrowska",
-  "Patryk Nowicki",
-  "Nadia Krol",
-  "Szymon Baran",
-  "Klaudia Wieczorek"
-];
-const demoJobTitles = [
-  "Lider zespolu obslugi klienta",
-  "Specjalista ds. sprzedazy",
-  "Konsultantka klienta",
-  "Doradca klienta",
-  "Asystentka biura",
-  "Koordynator procesu"
-];
-const demoSources = ["OLX", "PRACUJ", "CSV", "MANUAL"] as const;
-const demoStatuses = ["Nowy", "Kontakt", "Rozmowa", "Oferta"] as const;
-const demoStages = ["Nowy", "Weryfikacja", "Rozmowa", "Oferta"] as const;
-
+const regionByCity: Record<string, string> = {
+  Warszawa: "mazowieckie", Kraków: "małopolskie", Poznań: "wielkopolskie", Gdańsk: "pomorskie", Toruń: "kujawsko-pomorskie"
+};
+const demoCities = Object.keys(regionByCity);
+const demoVoivodeships = Object.values(regionByCity);
 let candidates: Candidate[] = [
   candidate({
     id: "cand-001",
     applicationId: "app-001",
     fullName: "Anna Nowak",
     email: "anna.nowak@example.test",
-    phone: "600 100 200",
+    phone: "000 100 200",
     city: "Warszawa",
     companyId: "company-nova",
     companyName: "Nova Contact",
     jobId: "job-001",
-    jobTitle: "Lider zespolu obslugi klienta",
+    jobTitle: "Lider zespołu obsługi klienta",
     source: "OLX",
     status: "Nowy",
     stage: "Nowy",
     ownerId: "user-admin",
     ownerName: "Admin CRM",
     aiScore: 84,
-    aiNote: "Doswiadczenie w prowadzeniu malego zespolu, obsludze klienta i raportowaniu zmian.",
-    appliedAt: "2026-07-02T08:20:00.000Z",
+    aiNote: "Doświadczenie w prowadzeniu małego zespołu, obsłudze klienta i raportowaniu zmian.",
+    appliedAt: sampleDate(4, 8, 20),
     documents: [document("doc-001", "anna-nowak-cv.pdf")],
     rawFields: {
       Firma: "Nova Contact",
-      Stanowisko: "Lider zespolu obslugi klienta",
+      Stanowisko: "Lider zespołu obsługi klienta",
       Doswiadczenie: "call center, zespol, raporty",
       Sektor: "obsluga klienta",
       Zrodlo: "OLX",
@@ -121,26 +103,26 @@ let candidates: Candidate[] = [
   candidate({
     id: "cand-002",
     applicationId: "app-002",
-    fullName: "Oliwia Szymanska",
+    fullName: "Oliwia Szymańska",
     email: "oliwia.szymanska@example.test",
-    phone: "600 200 300",
-    city: "Krakow",
+    phone: "000 200 300",
+    city: "Kraków",
     companyId: "company-vector",
     companyName: "Vector Sales",
     jobId: "job-002",
-    jobTitle: "Specjalista ds. sprzedazy",
+    jobTitle: "Specjalista ds. sprzedaży",
     source: "PRACUJ",
     status: "Kontakt",
     stage: "Rozmowa",
     ownerId: "user-ops",
     ownerName: "Opiekun CRM",
     aiScore: 76,
-    aiNote: "Profil sprzedazowy, kontakt z klientem, dobra historia stanowisk.",
-    appliedAt: "2026-07-02T09:40:00.000Z",
+    aiNote: "Doświadczenie w sprzedaży i obsłudze klienta.",
+    appliedAt: sampleDate(4, 9, 40),
     documents: [document("doc-002", "oliwia-szymanska-cv.pdf")],
     rawFields: {
       Firma: "Vector Sales",
-      Stanowisko: "Specjalista ds. sprzedazy",
+      Stanowisko: "Specjalista ds. sprzedaży",
       Doswiadczenie: "sprzedaz, CRM, obsluga klienta",
       Sektor: "sprzedaz",
       Zrodlo: "Pracuj.pl",
@@ -152,8 +134,8 @@ let candidates: Candidate[] = [
     applicationId: "app-003",
     fullName: "Wiktoria Malinowska",
     email: "wiktoria.malinowska@example.test",
-    phone: "600 300 400",
-    city: "Poznan",
+    phone: "000 300 400",
+    city: "Poznań",
     companyId: "company-north",
     companyName: "North Services",
     jobId: "job-003",
@@ -164,8 +146,8 @@ let candidates: Candidate[] = [
     ownerId: "user-admin",
     ownerName: "Admin CRM",
     aiScore: 91,
-    aiNote: "Mocny profil rozmow telefonicznych i pracy na celach. Dobra kandydatka do szybkiej decyzji.",
-    appliedAt: "2026-07-03T11:15:00.000Z",
+    aiNote: "Doświadczenie w obsłudze zamówień przez telefon i czat.",
+    appliedAt: sampleDate(3, 11, 15),
     documents: [document("doc-003", "wiktoria-malinowska-cv.pdf")],
     rawFields: {
       Firma: "North Services",
@@ -181,12 +163,12 @@ let candidates: Candidate[] = [
     applicationId: "app-004",
     fullName: "Kamil Zielinski",
     email: "kamil.zielinski@example.test",
-    phone: "600 400 500",
-    city: "Gdansk",
+    phone: "000 400 500",
+    city: "Gdańsk",
     companyId: "company-vector",
     companyName: "Vector Sales",
     jobId: "job-002",
-    jobTitle: "Specjalista ds. sprzedazy",
+    jobTitle: "Specjalista ds. sprzedaży",
     source: "MANUAL",
     status: "Nowy",
     stage: "Nowy",
@@ -194,11 +176,11 @@ let candidates: Candidate[] = [
     ownerName: "Opiekun CRM",
     aiScore: 68,
     aiNote: "Rekord dodany recznie, bez automatycznej analizy dokumentu.",
-    appliedAt: "2026-07-04T13:10:00.000Z",
+    appliedAt: sampleDate(2, 13, 10),
     documents: [],
     rawFields: {
       Firma: "Vector Sales",
-      Stanowisko: "Specjalista ds. sprzedazy",
+      Stanowisko: "Specjalista ds. sprzedaży",
       Doswiadczenie: "kontakt z klientem",
       Sektor: "sprzedaz",
       Zrodlo: "Manual",
@@ -208,14 +190,14 @@ let candidates: Candidate[] = [
   candidate({
     id: "cand-005",
     applicationId: "app-005",
-    fullName: "Marta Golebiowska",
+    fullName: "Marta Gołębiowska",
     email: "marta.golebiowska@example.test",
-    phone: "600 500 600",
-    city: "Torun",
+    phone: "000 500 600",
+    city: "Toruń",
     companyId: "company-nova",
     companyName: "Nova Contact",
     jobId: "job-001",
-    jobTitle: "Lider zespolu obslugi klienta",
+    jobTitle: "Lider zespołu obsługi klienta",
     source: "OLX",
     status: "Wykluczony",
     stage: "Czarna lista",
@@ -223,15 +205,15 @@ let candidates: Candidate[] = [
     ownerName: "Admin CRM",
     aiScore: 20,
     aiNote: "Przyklad rekordu wykluczonego z glownej listy.",
-    appliedAt: "2026-07-01T07:30:00.000Z",
+    appliedAt: sampleDate(5, 7, 30),
     isBlacklisted: true,
-    blacklistedAt: "2026-07-05T12:00:00.000Z",
+    blacklistedAt: sampleDate(1, 12, 0),
     blacklistedByName: "Admin CRM",
     blacklistReason: "Przykladowy powod wykluczenia",
     documents: [document("doc-005", "marta-golebiowska-cv.pdf")],
     rawFields: {
       Firma: "Nova Contact",
-      Stanowisko: "Lider zespolu obslugi klienta",
+      Stanowisko: "Lider zespołu obsługi klienta",
       Doswiadczenie: "rekord wykluczony",
       Sektor: "obsluga klienta",
       Zrodlo: "OLX",
@@ -239,58 +221,6 @@ let candidates: Candidate[] = [
     }
   })
 ];
-
-const generatedCandidates = Array.from({ length: 0 }, (_, index) => {
-  const n = index + 6;
-  const name = demoNames[index % demoNames.length];
-  const company = companies[index % companies.length];
-  const city = demoCities[index % demoCities.length];
-  const jobTitle = demoJobTitles[index % demoJobTitles.length];
-  const source = demoSources[index % demoSources.length];
-  const status = demoStatuses[index % demoStatuses.length];
-  const stage = demoStages[index % demoStages.length];
-  const owner = owners[index % owners.length];
-  const hasCv = index % 5 !== 0;
-  const isBlacklisted = index % 17 === 0;
-  const appliedDay = String((index % 6) + 1).padStart(2, "0");
-  const phoneTail = String(100 + index).padStart(3, "0");
-
-  return candidate({
-    id: `cand-${String(n).padStart(3, "0")}`,
-    applicationId: `app-${String(n).padStart(3, "0")}`,
-    fullName: name,
-    email: `${name.toLowerCase().replace(/\s+/g, ".")}@example.test`,
-    phone: `600 ${phoneTail} ${String(200 + index).padStart(3, "0")}`,
-    city,
-    companyId: company.id,
-    companyName: company.name,
-    jobId: `job-${String((index % 3) + 1).padStart(3, "0")}`,
-    jobTitle,
-    source,
-    status: isBlacklisted ? "Wykluczony" : status,
-    stage: isBlacklisted ? "Czarna lista" : stage,
-    ownerId: owner.id,
-    ownerName: owner.name,
-    aiScore: 52 + (index % 45),
-    aiNote: `Profil pasuje do procesu: ${jobTitle.toLowerCase()}, ${city}, zrodlo ${source}.`,
-    appliedAt: `2026-07-${appliedDay}T${String(8 + (index % 9)).padStart(2, "0")}:15:00.000Z`,
-    isBlacklisted,
-    blacklistedAt: isBlacklisted ? `2026-07-${appliedDay}T12:00:00.000Z` : null,
-    blacklistedByName: isBlacklisted ? "Admin CRM" : null,
-    blacklistReason: isBlacklisted ? "Przykladowe wykluczenie z procesu" : null,
-    documents: hasCv ? [document(`doc-${String(n).padStart(3, "0")}`, `${name.toLowerCase().replace(/\s+/g, "-")}-cv.pdf`)] : [],
-    rawFields: {
-      Firma: company.name,
-      Stanowisko: jobTitle,
-      Doswiadczenie: index % 2 === 0 ? "obsluga klienta, CRM, telefon" : "sprzedaz, raporty, kontakt z klientem",
-      Sektor: index % 3 === 0 ? "B2B" : "obsluga klienta",
-      Zrodlo: source,
-      "Notatka AI": "Rekord zasilony z importu lub formularza rekrutacyjnego."
-    }
-  });
-});
-
-candidates = [...candidates.slice(0, 3), ...generatedCandidates];
 
 let auditLogs: AuditLog[] = [
   audit("audit-001", "app-003", "status", "Kontakt", "Rozmowa"),
@@ -320,7 +250,7 @@ export function demoAdminUsers(): AdminUser[] {
   return owners.map((owner, index) => ({
     ...owner,
     role: index === 0 ? "ADMIN" : "RECRUITER",
-    createdAt: "2026-06-01T08:00:00.000Z",
+    createdAt: sampleDate(35, 8, 0),
     updatedAt: now,
     ownedApplications: candidates.filter((item) => item.ownerId === owner.id).length,
     auditLogs: auditLogs.length,
@@ -352,6 +282,12 @@ export function demoCandidates(filters: Record<string, string>, options: { page?
   if (filters.status) data = data.filter((item) => item.status === filters.status);
   if (filters.city) data = data.filter((item) => item.city === filters.city);
   if (filters.ownerId) data = data.filter((item) => item.ownerId === filters.ownerId);
+  if (filters.voivodeship) data = data.filter(item => regionByCity[item.city ?? ""] === filters.voivodeship);
+  if (filters.appliedFrom || filters.appliedTo) data = data.filter(item => {
+    if (!item.appliedAt) return false;
+    const day = new Date(item.appliedAt).toLocaleDateString("sv-SE");
+    return (!filters.appliedFrom || day >= filters.appliedFrom) && (!filters.appliedTo || day <= filters.appliedTo);
+  });
   if (filters.hasCv === "1") data = data.filter((item) => item.documents.length > 0);
 
   const page = options.page ?? 1;
@@ -401,9 +337,9 @@ export function demoFilterOptions(): CandidateFilterOptions {
 
 export function demoJobs(): JobListResponse {
   const jobs: JobSummary[] = [
-    job("job-001", "Lider zespolu obslugi klienta", "Warszawa", "OLX", "Nova Contact"),
-    job("job-002", "Specjalista ds. sprzedazy", "Krakow", "PRACUJ", "Vector Sales"),
-    job("job-003", "Konsultantka klienta", "Poznan", "CSV", "North Services")
+    job("job-001", "Lider zespołu obsługi klienta", "Warszawa", "OLX", "Nova Contact"),
+    job("job-002", "Specjalista ds. sprzedaży", "Kraków", "PRACUJ", "Vector Sales"),
+    job("job-003", "Konsultantka klienta", "Poznań", "CSV", "North Services")
   ];
   return {
     data: jobs,
@@ -452,7 +388,7 @@ export function demoDocumentUpload(file: File): CandidateDocumentUpload {
     checksum: null,
     extractedChars: 1240,
     extractedEmail: "kandydat@example.test",
-    extractedPhone: "600 000 000",
+    extractedPhone: "000 000 000",
     aiNote: "Dokument zostal przyjety bez zapisu do realnego storage.",
     keywords: ["CV", "CRM", "rekrutacja"]
   };
@@ -474,26 +410,26 @@ export function demoDataQuality(): DataQualityReport {
       candidateId: "cand-001",
       candidateName: "Anna Nowak",
       email: "anna.nowak@example.test",
-      phone: "600 100 200",
+      phone: "000 100 200",
       source: "OLX",
       sourceExternalId: "olx-preview-001",
       jobId: "job-001",
-      jobTitle: "Lider zespolu obslugi klienta",
+      jobTitle: "Lider zespołu obsługi klienta",
       companyName: "Nova Contact",
       count: 2,
-      latestAppliedAt: "2026-07-02T08:20:00.000Z",
+      latestAppliedAt: sampleDate(4, 8, 20),
       applicationIds: ["app-001"]
     }],
     multiApplicationCandidates: [{
       candidateId: "cand-001",
       candidateName: "Anna Nowak",
       email: "anna.nowak@example.test",
-      phone: "600 100 200",
+      phone: "000 100 200",
       applicationCount: 2,
       distinctJobs: 2,
       distinctSources: 1,
-      latestAppliedAt: "2026-07-02T08:20:00.000Z",
-      jobs: ["Lider zespolu obslugi klienta", "Specjalista ds. sprzedazy"]
+      latestAppliedAt: sampleDate(4, 8, 20),
+      jobs: ["Lider zespołu obsługi klienta", "Specjalista ds. sprzedaży"]
     }],
     sharedContactCandidates: []
   };
@@ -501,7 +437,7 @@ export function demoDataQuality(): DataQualityReport {
 
 export const demoManagerReport: JobCvReport = {
   generatedAt: now,
-  jobTitle: "Lider zespolu obslugi klienta",
+  jobTitle: "Lider zespołu obsługi klienta",
   totalCv: 4,
   uniqueCv: 3,
   duplicateCvSkipped: 1,
@@ -516,8 +452,8 @@ export const demoManagerReport: JobCvReport = {
 export const demoDailySyncSummary: DailySyncSummary = {
   generatedAt: now,
   window: {
-    start: "2026-07-06T00:00:00.000Z",
-    endExclusive: "2026-07-07T00:00:00.000Z",
+    start: sampleDate(0, 0, 0),
+    endExclusive: sampleDate(-1, 0, 0),
     lookbackDays: 1
   },
   totals: {
@@ -565,7 +501,7 @@ export function demoProbe(connectionId: string): PortalProbeResult {
     jobSampleCount: 1,
     jobSamples: [{
       portalJobId: "job-preview",
-      title: "Lider zespolu obslugi klienta",
+      title: "Lider zespołu obsługi klienta",
       city: "Warszawa",
       companyName: "Nova Contact",
       url: "https://example.test/job/rekrutacja",
@@ -587,13 +523,13 @@ export function demoProbe(connectionId: string): PortalProbeResult {
     samples: [{
       fullName: "Anna Nowak",
       email: "anna.nowak@example.test",
-      phone: "600 100 200",
+      phone: "000 100 200",
       city: "Warszawa",
       companyName: "Nova Contact",
-      jobTitle: "Lider zespolu obslugi klienta",
+      jobTitle: "Lider zespołu obsługi klienta",
       status: "Nowy",
       stage: "Nowy",
-      appliedAt: "2026-07-02T08:20:00.000Z",
+      appliedAt: sampleDate(4, 8, 20),
       sourceExternalId: "olx-preview-001",
       portalJobId: "job-preview",
       documentName: "anna-nowak-cv.pdf",
@@ -653,7 +589,7 @@ function job(id: string, title: string, city: string, source: JobSummary["source
     })),
     statusCounts: countBy(jobCandidates.map((item) => item.status ?? "Brak")),
     stageCounts: countBy(jobCandidates.map((item) => item.stage ?? "Brak")),
-    createdAt: "2026-06-25T08:00:00.000Z",
+    createdAt: sampleDate(11, 8, 0),
     updatedAt: now
   };
 }

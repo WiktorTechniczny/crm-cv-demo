@@ -1,4 +1,4 @@
-import { Ban, BarChart3, BriefcaseBusiness, GitBranch, LogOut, PanelLeftClose, PanelLeftOpen, RefreshCcw, Settings, Users } from "lucide-react";
+import { Ban, BarChart3, BriefcaseBusiness, GitBranch, RotateCcw, PanelLeftClose, PanelLeftOpen, RefreshCcw, Settings, Users } from "lucide-react";
 import type { User } from "../types.js";
 
 export type AppSection = "candidates" | "blacklist" | "jobs" | "sync" | "processes" | "reports" | "settings";
@@ -41,7 +41,7 @@ export function Sidebar({ user, activeSection, collapsed = false, onNavigate, on
         <div className="logo">FS</div>
         <div className="sidebar-brand-text">
           <strong>CRM Rekrutacje</strong>
-          <span>Fullstack Studio</span>
+          <span>Demo · Dane przykładowe</span>
         </div>
         <button
           aria-label={collapsed ? "Rozwiń menu" : "Zwiń menu"}
@@ -64,9 +64,9 @@ export function Sidebar({ user, activeSection, collapsed = false, onNavigate, on
       <div className="sidebar-user">
         <strong className="sidebar-user-name">{user.name}</strong>
         <span className="sidebar-user-role">{user.role}</span>
-        <button onClick={onLogout} title={collapsed ? "Wyloguj" : undefined}>
-          <LogOut size={16} />
-          <span className="nav-label">Wyloguj</span>
+        <button onClick={onLogout} title={collapsed ? "Odśwież demo" : undefined}>
+          <RotateCcw size={16} />
+          <span className="nav-label">Odśwież demo</span>
         </button>
       </div>
     </aside>

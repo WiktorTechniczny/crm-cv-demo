@@ -38,9 +38,9 @@ import {
   demoUpdateApplication
 } from "./demoData.js";
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") ?? "";
-const AUTH_TOKEN_KEY = "amg_token";
-const DEMO_MODE = import.meta.env.VITE_DEMO_MODE !== "false";
+const API_BASE = "";
+const AUTH_TOKEN_KEY = "public-crm-demo";
+const DEMO_MODE = true;
 
 export function getToken() {
   if (DEMO_MODE) return sessionStorage.getItem(AUTH_TOKEN_KEY) ?? "preview-token";
@@ -175,11 +175,9 @@ export async function exportCandidatesXlsx(filters: Record<string, string>, appl
 
 async function exportCandidatesPackage(filters: Record<string, string>, exportFormat: "csv" | "xlsx", applicationIds: string[] = []): Promise<Blob> {
   if (DEMO_MODE) {
-    void filters;
-    void applicationIds;
-    return new Blob([`Publiczny ${exportFormat.toUpperCase()} export - neutralne dane testowe.`], {
-      type: "application/zip"
-    });
+    const { sampleArchive } = await import("./demoExport.js");
+    const rows = demoCandidates(filters).data;
+    return sampleArchive(rows.filter(item => !applicationIds.length || applicationIds.includes(item.applicationId)), exportFormat);
   }
   const params = new URLSearchParams();
   Object.entries(filters).forEach(([key, value]) => {
@@ -334,8 +332,8 @@ export async function uploadApplicationDocument(applicationId: string, file: Fil
 
 export async function downloadProtectedFile(path: string): Promise<Blob> {
   if (DEMO_MODE) {
-    void path;
-    return new Blob(["Publiczny plik CV - neutralne dane testowe."], { type: "application/pdf" });
+    const { samplePdf } = await import("./demoExport.js");
+    return samplePdf(path);
   }
   const headers = new Headers();
   if (getToken()) {
